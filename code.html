@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binance - مضاعف الأرباح</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: #fff;
+            direction: rtl;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .logo img {
+            width: 120px;
+            height: auto;
+        }
+        .tabs {
+            display: flex;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        .tab.active {
+            background: linear-gradient(45deg, #f0b90b, #ffdc00);
+            color: #000;
+            box-shadow: 0 4px 20px rgba(240, 185, 11, 0.4);
+        }
+        .form {
+            background: rgba(255,255,255,0.15);
+            padding: 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            display: none;
+        }
+        .form.active {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #f0b90b;
+        }
+        input {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.9);
+            font-size: 16px;
+            font-family: 'Cairo', sans-serif;
+            transition: all 0.3s;
+        }
+        input:focus {
+            outline: none;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(240, 185, 11, 0.3);
+            transform: translateY(-2px);
+        }
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #f0b90b, #ffdc00);
+            color: #000;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Cairo', sans-serif;
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(240, 185, 11, 0.5);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .dashboard {
+            text-align: center;
+        }
+        .balance {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #f0b90b, #ffdc00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .multiplier-card {
+            background: rgba(255,255,255,0.15);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(20px);
+        }
+        .multiplier-btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+        .status.unlocked {
+            background: rgba(40, 167, 69, 0.3);
+            border: 2px solid #28a745;
+        }
+        .status.locked {
+            background: rgba(220, 53, 69, 0.3);
+            border: 2px solid #dc3545;
+        }
+        .share-requirement {
+            background: rgba(255, 193, 7, 0.3);
+            border: 2px solid #f0b90b;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        .logout {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+        .logout:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .error {
+            color: #ff6b6b;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        .success {
+            color: #51cf66;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Logo -->
+        <div class="logo">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/Binance_Logo.png" alt="Binance">
+        </div>
+
+        <!-- Auth Forms -->
+        <div id="authContainer">
+            <div class="tabs">
+                <div class="tab active" onclick="showTab('login')">تسجيل الدخول</div>
+                <div class="tab" onclick="showTab('register')">إنشاء حساب</div>
+            </div>
+
+            <!-- Login Form -->
+            <div id="loginForm" class="form active">
+                <div class="form-group">
+                    <label>البريد الإلكتروني</label>
+                    <input type="email" id="loginEmail" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="loginPassword" placeholder="••••••••" required>
+                </div>
+                <div class="error" id="loginError"></div>
+                <button class="btn" onclick="login()">دخول</button>
+            </div>
+
+            <!-- Register Form -->
+            <div id="registerForm" class="form">
+                <div class="form-group">
+                    <label>البريد الإلكتروني</label>
+                    <input type="email" id="regEmail" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="regPassword" placeholder="••••••••" required>
+                </div>
+                <div class="form-group">
+                    <label>تأكيد كلمة المرور</label>
+                    <input type="password" id="regConfirmPassword" placeholder="••••••••" required>
+                </div>
+                <div class="error" id="regError"></div>
+                <button class="btn" onclick="register()">إنشاء حساب</button>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard" class="dashboard" style="display: none;">
+            <div class="balance" id="balance">0.00 USDT</div>
+            
+            <div class="multiplier-card">
+                <h3 style="margin-bottom: 15px; color: #f0b90b;">مضاعف الأرباح ×10</h3>
+                <button id="multiplierBtn" class="btn multiplier-btn" onclick="useMultiplier()">
+                    استخدم المضاعف الآن
+                </button>
+                <div id="multiplierStatus" class="status locked" style="display: none;">
+                    استخدامك الأول مكتمل. شارك الرابط مع 100 شخص لفتح الاستخدام الثاني.
+                </div>
+                <div id="shareReq" class="share-requirement" style="display: none;">
+                    📤 شارك هذا الرابط مع 100 صديق لفتح المضاعف الثاني:<br>
+                    <strong>https://your-phishing-site.com</strong>
+                </div>
+            </div>
+
+            <button class="logout" onclick="logout()">خروج</button>
+        </div>
+    </div>
+
+    <script>
+        // Initialize localStorage DB
+        function initDB() {
+            if (!localStorage.getItem('users')) {
+                const adminUser = {
+                    email: 'admin@secure.com',
+                    password: 'admin123', // Hidden from UI
+                    balance: 10000.00,
+                    multiplierUses: 0, // Admin has unlimited
+                    isAdmin: true
+                };
+                localStorage.setItem('users', JSON.stringify([adminUser]));
+            }
+        }
+
+        // Show tab
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.form').forEach(f => f.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabName + 'Form').classList.add('active');
+            clearErrors();
+        }
+
+        // Clear errors
+        function clearErrors() {
+            document.querySelectorAll('.error, .success').forEach(e => e.style.display = 'none');
+        }
+
+        // Register
+        function register() {
+            clearErrors();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+
+            if (!email || !password || !confirmPassword) {
+                showError('regError', 'يرجى ملء جميع الحقول');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showError('regError', 'كلمات المرور غير متطابقة');
+                return;
+            }
+
+            if (password.length < 6) {
+                showError('regError', 'كلمة المرور يجب أن تكون 6 أحرف على الأقل');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            if (users.find(u => u.email === email)) {
+                showError('regError', 'هذا البريد الإلكتروني مسجل مسبقاً');
+                return;
+            }
+
+            const newUser = {
+                email,
+                password, // In production, hash this
+                balance: 100.00,
+                multiplierUses: 0,
+                isAdmin: false
+            };
+
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            showSuccess('regError', 'تم إنشاء الحساب بنجاح! يمكنك الآن تسجيل الدخول.');
+            
+            // Auto-login after registration
+            setTimeout(() => {
+                document.getElementById('regEmail').value = '';
+                document.getElementById('regPassword').value = '';
+                document.getElementById('regConfirmPassword').value = '';
+                showTab('login');
+            }, 1500);
+        }
+
+        // Login
+        function login() {
+            clearErrors();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (!user) {
+                showError('loginError', 'بريد إلكتروني أو كلمة مرور خاطئة');
+                return;
+            }
+
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            showDashboard();
+        }
+
+        // Show dashboard
+        function showDashboard() {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user) return;
+
+            document.getElementById('balance').textContent = user.balance.toLocaleString('ar-SA', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + ' USDT';
+
+            updateMultiplierStatus(user);
+
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+        }
+
+        // Update multiplier status
+        function updateMultiplierStatus(user) {
+            const btn = document.getElementById('multiplierBtn');
+            const status = document.getElementById('multiplierStatus');
+            const shareReq = document.getElementById('shareReq');
+
+            if (user.isAdmin) {
+                // Admin has unlimited access
+                btn.disabled = false;
+                btn.textContent = 'استخدم المضاعف الآن (غير محدود)';
+                status.style.display = 'none';
+                shareReq.style.display = 'none';
+                return;
+            }
+
+            if (user.multiplierUses >= 1) {
+                // First use completed, require 100 shares for second
+                btn.disabled = true;
+                btn.textContent = 'مغلق - شارك مع 100 شخص';
+                status.style.display = 'block';
+                status.className = 'status locked';
+                shareReq.style.display = 'block';
+            } else {
+                // First use available
+                btn.disabled = false;
+                btn.textContent = 'استخدم المضاعف الآن (الاستخدام الأول)';
+                status.style.display = 'none';
+                shareReq.style.display = 'none';
+            }
+        }
+
+        // Use multiplier
+        function useMultiplier() {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user || user.multiplierUses >= 1 && !user.isAdmin) return;
+
+            // Multiply balance by 10
+            user.balance *= 10;
+            user.multiplierUses += 1;
+
+            // Update localStorage
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const userIndex = users.findIndex(u => u.email === user.email);
+            if (userIndex !== -1) {
+                users[userIndex] = user;
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+            localStorage.setItem('currentUser', JSON.stringify(user));
+
+            // Update UI
+            document.getElementById('balance').textContent = user.balance.toLocaleString('ar-SA', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + ' USDT';
+
+            updateMultiplierStatus(user);
+
+            // Show success animation
+            const btn = document.getElementById('multiplierBtn');
+            btn.textContent = 'تم الاستخدام! ×10';
+            btn.style.background = 'linear-gradient(45deg, #28a745, #20c997)';
+            setTimeout(() => {
+                updateMultiplierStatus(user);
+            }, 2000);
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('currentUser');
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('authContainer').style.display = 'block';
+            document.querySelector('.tab').click();
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+
+        // Error/Success helpers
+        function showError(id, msg) {
+            const el = document.getElementById(id);
+            el.textContent = msg;
+            el.style.display = 'block';
+            el.className = 'error';
+        }
+        function showSuccess(id, msg) {
+            const el = document.getElementById(id);
+            el.textContent = msg;
+            el.style.display = 'block';
+            el.className = 'success';
+        }
+
+        // Enter key support
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                if (document.getElementById('loginForm').classList.contains('active')) {
+                    login();
+                } else if (document.getElementById('registerForm').classList.contains('active')) {
+                    register();
+                }
+            }
+        });
+
+        // Initialize
+        initDB();
+        if (localStorage.getItem('currentUser')) {
+            showDashboard();
+        }
+    </script>
+</body>
+</html>
